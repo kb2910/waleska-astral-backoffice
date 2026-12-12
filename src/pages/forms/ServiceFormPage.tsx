@@ -8,6 +8,7 @@ const emptyService = (): Partial<ServiceEntity> => ({
   title: '', tab: '', language: 'es', duration: '', price: '',
   categorySlug: '', shortDescription: '', description: '',
   isActive: true, isFeatured: false, showInHeader: false, sortOrder: 0,
+  isBookable: true, durationMinutes: 60, bufferMinutes: 0, slotCapacity: 1, bookingTimezone: 'America/Caracas',
 });
 
 export default function ServiceFormPage() {
@@ -73,6 +74,65 @@ export default function ServiceFormPage() {
         <div className="form-field">
           <label>{t('Backoffice.SortOrder')}</label>
           <input type="number" className="form-control" value={form.form.sortOrder ?? 0} onChange={e => form.setField('sortOrder', parseInt(e.target.value) || 0)} />
+        </div>
+      </div>
+
+      <div className="form-section">
+        <div className="form-section-title"><i className="fas fa-calendar-check" /> {t('Backoffice.BookingConfig')}</div>
+        <div className="form-grid cols-3">
+          <div className="form-field">
+            <label>{t('Backoffice.DurationMinutes')}</label>
+            <input
+              type="number"
+              min={15}
+              max={480}
+              className="form-control"
+              value={form.form.durationMinutes ?? 60}
+              onChange={e => form.setField('durationMinutes', Number(e.target.value))}
+            />
+          </div>
+          <div className="form-field">
+            <label>{t('Backoffice.BufferMinutes')}</label>
+            <input
+              type="number"
+              min={0}
+              max={120}
+              className="form-control"
+              value={form.form.bufferMinutes ?? 0}
+              onChange={e => form.setField('bufferMinutes', Number(e.target.value))}
+            />
+          </div>
+          <div className="form-field">
+            <label>{t('Backoffice.Capacity')}</label>
+            <input
+              type="number"
+              min={1}
+              max={50}
+              className="form-control"
+              value={form.form.slotCapacity ?? 1}
+              onChange={e => form.setField('slotCapacity', Number(e.target.value))}
+            />
+          </div>
+          <div className="form-field">
+            <label>{t('Backoffice.Timezone')}</label>
+            <input
+              className="form-control"
+              value={form.form.bookingTimezone || ''}
+              onChange={e => form.setField('bookingTimezone', e.target.value)}
+              placeholder="America/Caracas"
+            />
+          </div>
+          <div className="form-field">
+            <label>{t('Backoffice.Bookable')}</label>
+            <label className="checkbox-field">
+              <input
+                type="checkbox"
+                checked={form.form.isBookable ?? true}
+                onChange={e => form.setField('isBookable', e.target.checked)}
+              />
+              {t('Backoffice.BookableHint')}
+            </label>
+          </div>
         </div>
       </div>
 

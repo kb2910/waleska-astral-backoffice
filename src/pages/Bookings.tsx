@@ -1,98 +1,195 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import bookingService, { type Booking } from '../services/booking.service';
+import bookingService, {
+  type Booking,
+  type BookingStats,
+  type BookingStatus,
+  type PaymentStatus,
+} from '../services/booking.service';
 import { getRouteMessage } from '../hooks/useEntityForm';
 import './CrudPages.css';
+import './Bookings.css';
 
-type StatusFilter = 'all' | 'pending' | 'confirmed' | 'completed' | 'cancelled';
+const STATUS_FILTERS: { key: BookingStatus | 'all'; labelKey: string }[] = [
+  { key: 'all', labelKey: 'Backoffice.All' },
+  { key: 'pending_payment', labelKey: 'Backoffice.StatusPendingPayment' },
+  { key: 'payment_review', labelKey: 'Backoffice.StatusPaymentReview' },
+  { key: 'confirmed', labelKey: 'Backoffice.StatusConfirmed' },
+  { key: 'completed', labelKey: 'Backoffice.StatusCompleted' },
+  { key: 'rejected', labelKey: 'Backoffice.StatusRejected' },
+  { key: 'cancelled', labelKey: 'Backoffice.StatusCancelled' },
+  { key: 'no_show', labelKey: 'Backoffice.StatusNoShow' },
+];
+
+const PAYMENT_FILTERS: { key: PaymentStatus | 'all'; labelKey: string }[] = [
+  { key: 'all', labelKey: 'Backoffice.All' },
+  { key: 'unpaid', labelKey: 'Backoffice.PaymentUnpaid' },
+  { key: 'submitted', labelKey: 'Backoffice.PaymentSubmitted' },
+  { key: 'verified', labelKey: 'Backoffice.PaymentVerified' },
+  { key: 'rejected', labelKey: 'Backoffice.PaymentRejected' },
+];
+
+export function statusBadgeClass(status: string): string {
+  switch (status) {
+    case 'pending_payment':
+      return 'badge-pending';
+    case 'payment_review':
+      return 'badge-review';
+    case 'confirmed':
+      return 'badge-confirmed';
+    case 'completed':
+      return 'badge-completed';
+    case 'rejected':
+      return 'badge-rejected';
+    case 'cancelled':
+      return 'badge-cancelled';
+    case 'no_show':
+      return 'badge-no-show';
+    default:
+      return 'badge-inactive';
+  }
+}
+
+export function paymentBadgeClass(status: string): string {
+  switch (status) {
+    case 'unpaid':
+      return 'badge-inactive';
+    case 'submitted':
+      return 'badge-review';
+    case 'verified':
+      return 'badge-active';
+    case 'rejected':
+      return 'badge-rejected';
+    default:
+      return 'badge-inactive';
+  }
+}
 
 export default function Bookings() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const [items, setItems] = useState<Booking[]>([]);
+  const [stats, setStats] = useState<BookingStats | null>(null);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<StatusFilter>('all');
-  const [message, setMessage] = useState(getRouteMessage(location));
+  const [status, setStatus] = useState<BookingStatus | 'all'>('all');
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | 'all'>('all');
+  const [search, setSearch] = useState('');
+  const message = getRouteMessage(location);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await bookingService.getAll();
-      setItems(Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : []);
-    } catch { setItems([]); }
+      const res = await bookingService.getAll({
+        limit: 200,
+        status: status === 'all' ? undefined : status,
+        paymentStatus: paymentStatus === 'all' ? undefined : paymentStatus,
+        q: search.trim() || undefined,
+      });
+      setItems(Array.isArray(res?.data) ? res.data : []);
+    } catch {
+      setItems([]);
+    }
     setLoading(false);
-  };
+  }, [status, paymentStatus, search]);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const filtered = filter === 'all' ? items : items.filter(i => i.status === filter);
+  useEffect(() => {
+    bookingService.getStats().then(setStats).catch(() => setStats(null));
+  }, [message]);
 
-  const updateStatus = async (id: number, status: string) => {
-    try {
-      await bookingService.update(id, { status });
-      setMessage(t('Backoffice.Updated'));
-      load();
-    } catch (e: any) {
-      setMessage(t('Backoffice.Error') + ': ' + (e.response?.data?.message || e.message));
-    }
-  };
-
-  const remove = async (id: number) => {
-    if (!confirm(t('Backoffice.ConfirmDelete'))) return;
-    await bookingService.remove(id);
-    load();
-  };
-
-  const statusFilters: { key: StatusFilter; label: string }[] = [
-    { key: 'all', label: t('Backoffice.All') },
-    { key: 'pending', label: t('Backoffice.Pending') },
-    { key: 'confirmed', label: t('Backoffice.Confirmed') },
-    { key: 'completed', label: t('Backoffice.Completed') },
-    { key: 'cancelled', label: t('Backoffice.Cancelled') },
-  ];
-
-  const getBadgeClass = (status: string) => {
-    switch (status) {
-      case 'pending': return 'badge-pending';
-      case 'confirmed': return 'badge-confirmed';
-      case 'completed': return 'badge-completed';
-      case 'cancelled': return 'badge-cancelled';
-      default: return 'badge-inactive';
-    }
-  };
+  const statusLabel = (value: string) => t(`Backoffice.Status${value.split('_').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('')}`);
 
   return (
     <div>
       <div className="page-header">
         <h4>{t('Backoffice.Bookings')}</h4>
+        <div className="content-header-actions">
+          <button className="btn btn-outline-primary" onClick={() => navigate('/availability')}>
+            <i className="fas fa-clock" /> {t('Backoffice.Availability')}
+          </button>
+          <button className="btn btn-outline-primary" onClick={() => navigate('/blocked-slots')}>
+            <i className="fas fa-ban" /> {t('Backoffice.BlockedSlots')}
+          </button>
+        </div>
       </div>
 
-      {message && <div className={`alert ${message.startsWith(t('Backoffice.Error')) ? 'alert-danger' : 'alert-success'}`}>{message}</div>}
+      {stats && (
+        <div className="booking-stats">
+          <div className="booking-stat">
+            <span className="booking-stat-value">{stats.total}</span>
+            <span className="booking-stat-label">{t('Backoffice.TotalBookings')}</span>
+          </div>
+          <div className="booking-stat">
+            <span className="booking-stat-value">{stats.byStatus?.pending_payment || 0}</span>
+            <span className="booking-stat-label">{t('Backoffice.StatusPendingPayment')}</span>
+          </div>
+          <div className="booking-stat highlight">
+            <span className="booking-stat-value">{stats.pendingPaymentReview}</span>
+            <span className="booking-stat-label">{t('Backoffice.StatusPaymentReview')}</span>
+          </div>
+          <div className="booking-stat">
+            <span className="booking-stat-value">{stats.byStatus?.confirmed || 0}</span>
+            <span className="booking-stat-label">{t('Backoffice.StatusConfirmed')}</span>
+          </div>
+        </div>
+      )}
 
-      <div className="filter-bar">
-        {statusFilters.map(f => (
-          <button
-            key={f.key}
-            className={`filter-btn ${filter === f.key ? 'active' : ''}`}
-            onClick={() => setFilter(f.key)}
+      {message && (
+        <div className={`alert ${message.startsWith(t('Backoffice.Error')) ? 'alert-danger' : 'alert-success'}`}>
+          {message}
+        </div>
+      )}
+
+      <div className="booking-filters">
+        <div className="filter-bar">
+          {STATUS_FILTERS.map(f => (
+            <button
+              key={f.key}
+              className={`filter-btn ${status === f.key ? 'active' : ''}`}
+              onClick={() => setStatus(f.key)}
+            >
+              {t(f.labelKey)}
+            </button>
+          ))}
+        </div>
+
+        <div className="booking-toolbar">
+          <div className="search-wrapper booking-search">
+            <i className="fas fa-search search-icon" />
+            <input
+              type="text"
+              className="search-input"
+              placeholder={t('Backoffice.SearchBookings')}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            className="form-control booking-payment-filter"
+            value={paymentStatus}
+            onChange={e => setPaymentStatus(e.target.value as PaymentStatus | 'all')}
           >
-            {f.label}
-            {f.key !== 'all' && (
-              <span className="filter-count">
-                {items.filter(i => i.status === f.key).length}
-              </span>
-            )}
-            {f.key === 'all' && (
-              <span className="filter-count">{items.length}</span>
-            )}
+            {PAYMENT_FILTERS.map(f => (
+              <option key={f.key} value={f.key}>
+                {f.key === 'all' ? t('Backoffice.AllPayments') : t(f.labelKey)}
+              </option>
+            ))}
+          </select>
+          <button className="btn btn-secondary" onClick={() => void load()}>
+            <i className="fas fa-sync" /> {t('Backoffice.Refresh')}
           </button>
-        ))}
+        </div>
       </div>
 
       {loading ? (
-        <div className="text-center py-4"><i className="fas fa-spinner fa-spin fa-2x" style={{ color: '#7122d0' }} /></div>
+        <div className="text-center py-4">
+          <i className="fas fa-spinner fa-spin fa-2x" style={{ color: '#7122d0' }} />
+        </div>
       ) : (
         <div className="table-responsive">
           <table className="data-table">
@@ -100,54 +197,53 @@ export default function Bookings() {
               <tr>
                 <th>{t('Backoffice.ID')}</th>
                 <th>{t('Backoffice.Client')}</th>
-                <th>{t('Backoffice.Email')}</th>
                 <th>{t('Backoffice.Service')}</th>
                 <th>{t('Backoffice.Date')}</th>
                 <th>{t('Backoffice.Time')}</th>
                 <th>{t('Backoffice.Status')}</th>
+                <th>{t('Backoffice.Payment')}</th>
                 <th>{t('Backoffice.Actions')}</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map(item => (
-              <tr key={item.id}>
-                <td>{item.id}</td>
-                <td>{item.clientName}</td>
-                <td>{item.clientEmail}</td>
-                <td>{item.serviceTitle}</td>
-                <td>{item.appointmentDate}</td>
-                <td>{item.appointmentTime || '-'}</td>
-                <td>
-                  <span className={`badge ${getBadgeClass(item.status)}`}>
-                    {t(`Backoffice.${item.status.charAt(0).toUpperCase() + item.status.slice(1)}`)}
-                  </span>
-                </td>
-                <td className="actions-cell">
-                  <button className="btn btn-sm btn-outline-primary" title={t('Backoffice.Edit')} onClick={() => navigate(`/bookings/${item.id}/edit`)}>
-                    <i className="fas fa-edit" />
-                  </button>
-                  {item.status === 'pending' && (
-                    <button className="btn btn-sm btn-outline-success" onClick={() => updateStatus(item.id, 'confirmed')}>
-                      <i className="fas fa-check" /> {t('Backoffice.Confirm')}
+              {items.map(item => (
+                <tr key={item.id} className="clickable-row" onClick={() => navigate(`/bookings/${item.id}`)}>
+                  <td>#{item.id}</td>
+                  <td>
+                    <div className="booking-client">
+                      <strong>{item.clientName}</strong>
+                      <small>{item.clientEmail}</small>
+                    </div>
+                  </td>
+                  <td>{item.serviceTitle}</td>
+                  <td>{item.appointmentDate}</td>
+                  <td>{item.startTime}{item.endTime ? ` - ${item.endTime}` : ''}</td>
+                  <td>
+                    <span className={`badge ${statusBadgeClass(item.status)}`}>{statusLabel(item.status)}</span>
+                  </td>
+                  <td>
+                    <span className={`badge ${paymentBadgeClass(item.paymentStatus)}`}>
+                      {t(`Backoffice.Payment${item.paymentStatus.charAt(0).toUpperCase() + item.paymentStatus.slice(1)}`)}
+                    </span>
+                  </td>
+                  <td className="actions-cell" onClick={e => e.stopPropagation()}>
+                    <button
+                      className="btn btn-sm btn-outline-primary"
+                      title={t('Backoffice.View')}
+                      onClick={() => navigate(`/bookings/${item.id}`)}
+                    >
+                      <i className="fas fa-eye" />
                     </button>
-                  )}
-                  {item.status === 'confirmed' && (
-                    <button className="btn btn-sm btn-outline-success" onClick={() => updateStatus(item.id, 'completed')}>
-                      <i className="fas fa-check-double" /> {t('Backoffice.Complete')}
-                    </button>
-                  )}
-                  {(item.status === 'pending' || item.status === 'confirmed') && (
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => updateStatus(item.id, 'cancelled')}>
-                      <i className="fas fa-times" /> {t('Backoffice.Cancel')}
-                    </button>
-                  )}
-                  <button className="btn btn-sm btn-outline-danger" onClick={() => remove(item.id!)} title={t('Backoffice.Delete')}>
-                    <i className="fas fa-trash" />
-                  </button>
-                </td>
-              </tr>
-            ))}
-              {filtered.length === 0 && <tr><td colSpan={8} className="text-center text-muted">{t('Backoffice.NoBookings')}</td></tr>}
+                  </td>
+                </tr>
+              ))}
+              {items.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="text-center text-muted">
+                    {t('Backoffice.NoBookings')}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

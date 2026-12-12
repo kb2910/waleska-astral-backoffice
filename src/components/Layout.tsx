@@ -12,6 +12,8 @@ const NAV_ITEMS = [
   //{ labelKey: 'Backoffice.Products', icon: 'fas fa-box', route: '/products', keywords: 'products productos tarot curso deck' },
   { labelKey: 'Backoffice.Promotions', icon: 'fas fa-tags', route: '/promotions', keywords: 'promotions promociones descuento coupon' },
   { labelKey: 'Backoffice.Bookings', icon: 'fas fa-calendar-check', route: '/bookings', keywords: 'bookings reservas citas calendar' },
+  { labelKey: 'Backoffice.Availability', icon: 'fas fa-clock', route: '/availability', keywords: 'availability disponibilidad horarios schedule hours' },
+  { labelKey: 'Backoffice.BlockedSlots', icon: 'fas fa-ban', route: '/blocked-slots', keywords: 'blocked bloqueos vacaciones dias libres holidays' },
   { labelKey: 'Backoffice.Testimonials', icon: 'fas fa-quote-right', route: '/testimonials', keywords: 'testimonials testimonios reviews' },
   { labelKey: 'Backoffice.Settings', icon: 'fas fa-cog', route: '/settings', keywords: 'settings configuracion config setup' },
   { labelKey: 'Backoffice.ChatConfig', icon: 'fas fa-robot', route: '/chat-config', keywords: 'chat config bot ai inteligencia' },

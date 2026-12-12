@@ -16,6 +16,11 @@ export interface ServiceEntity {
   isActive: boolean;
   isFeatured: boolean;
   showInHeader: boolean;
+  isBookable?: boolean;
+  durationMinutes?: number;
+  bufferMinutes?: number;
+  slotCapacity?: number;
+  bookingTimezone?: string;
   categorySlug?: string;
   meta?: Record<string, unknown>;
   createdAt: string;

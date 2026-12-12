@@ -10,23 +10,24 @@ import './Dashboard.css';
 
 export default function Dashboard() {
   const { t } = useTranslation();
-  const [stats, setStats] = useState({ services: 0, products: 0, bookings: 0, testimonials: 0, promotions: 0 });
+  const [stats, setStats] = useState({ services: 0, products: 0, bookings: 0, testimonials: 0, promotions: 0, pendingReviews: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
       serviceService.getAll().catch(() => ({ data: [] })),
       productService.getAll().catch(() => ({ data: [] })),
-      bookingService.getAll().catch(() => ({ data: [] })),
+      bookingService.getStats().catch(() => ({ total: 0, byStatus: {}, pendingPaymentReview: 0 })),
       testimonialService.getAll().catch(() => ({ data: [] })),
       promotionService.getAll().catch(() => ({ data: [] })),
     ]).then(([s, p, b, t, pr]) => {
       setStats({
         services: Array.isArray(s?.data) ? s.data.length : 0,
         products: Array.isArray(p?.data) ? p.data.length : 0,
-        bookings: Array.isArray(b?.data) ? b.data.length : 0,
+        bookings: b?.total || 0,
         testimonials: Array.isArray(t?.data) ? t.data.length : 0,
         promotions: Array.isArray(pr?.data) ? pr.data.length : 0,
+        pendingReviews: b?.pendingPaymentReview || 0,
       });
       setLoading(false);
     });
@@ -54,6 +55,14 @@ export default function Dashboard() {
         <div className="text-center py-5"><i className="fas fa-spinner fa-spin fa-2x" style={{ color: '#7122d0' }} /></div>
       ) : (
         <>
+          {stats.pendingReviews > 0 && (
+            <Link to="/bookings" className="alert alert-success d-flex justify-content-between align-items-center" style={{ textDecoration: 'none' }}>
+              <span>
+                <i className="fas fa-money-check-alt" /> {t('Backoffice.PendingReviewsBanner', { count: stats.pendingReviews })}
+              </span>
+              <span className="badge badge-pending">{stats.pendingReviews}</span>
+            </Link>
+          )}
           <div className="stats-grid">
             {cards.map(c => (
               <Link key={c.route + c.label} to={c.route} className={`stat-card stat-${c.color}`}>

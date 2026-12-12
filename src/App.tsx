@@ -8,6 +8,9 @@ import Services from './pages/Services';
 import Products from './pages/Products';
 import Promotions from './pages/Promotions';
 import Bookings from './pages/Bookings';
+import BookingDetail from './pages/BookingDetail';
+import Availability from './pages/Availability';
+import BlockedSlots from './pages/BlockedSlots';
 import Testimonials from './pages/Testimonials';
 import Settings from './pages/Settings';
 import ChatConfig from './pages/ChatConfig';
@@ -19,7 +22,6 @@ import ProductFormPage from './pages/forms/ProductFormPage';
 import PromotionFormPage from './pages/forms/PromotionFormPage';
 import TestimonialFormPage from './pages/forms/TestimonialFormPage';
 import ChatConfigFormPage from './pages/forms/ChatConfigFormPage';
-import BookingFormPage from './pages/forms/BookingFormPage';
 import UserFormPage from './pages/forms/UserFormPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -55,7 +57,9 @@ export default function App() {
           <Route path="promotions/new" element={<PromotionFormPage />} />
           <Route path="promotions/:id/edit" element={<PromotionFormPage />} />
           <Route path="bookings" element={<Bookings />} />
-          <Route path="bookings/:id/edit" element={<BookingFormPage />} />
+          <Route path="bookings/:id" element={<BookingDetail />} />
+          <Route path="availability" element={<Availability />} />
+          <Route path="blocked-slots" element={<BlockedSlots />} />
           <Route path="testimonials" element={<Testimonials />} />
           <Route path="testimonials/new" element={<TestimonialFormPage />} />
           <Route path="testimonials/:id/edit" element={<TestimonialFormPage />} />
