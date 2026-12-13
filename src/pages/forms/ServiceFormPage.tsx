@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import EntityFormPage from '../../components/EntityFormPage';
+import MediaUploader from '../../components/MediaUploader';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import serviceService, { type ServiceEntity } from '../../services/service.service';
+import mediaService from '../../services/media.service';
 
 const emptyService = (): Partial<ServiceEntity> => ({
   title: '', tab: '', language: 'es', duration: '', price: '',
@@ -14,6 +17,7 @@ const emptyService = (): Partial<ServiceEntity> => ({
 export default function ServiceFormPage() {
   const { t } = useTranslation();
   const { id } = useParams();
+  const [pendingMedia, setPendingMedia] = useState<number[]>([]);
   const form = useEntityForm<ServiceEntity>({
     service: serviceService,
     id,
@@ -22,6 +26,12 @@ export default function ServiceFormPage() {
     createdMessage: t('Backoffice.Created'),
     updatedMessage: t('Backoffice.Updated'),
     errorMessage: t('Backoffice.Error'),
+    afterSave: async saved => {
+      if (pendingMedia.length) {
+        await mediaService.attach(pendingMedia, 'service', saved.id);
+        setPendingMedia([]);
+      }
+    },
   });
 
   return (
@@ -134,6 +144,21 @@ export default function ServiceFormPage() {
             </label>
           </div>
         </div>
+      </div>
+
+      <div className="form-section">
+        <div className="form-section-title"><i className="fas fa-images" /> {t('Backoffice.Images')}</div>
+        <MediaUploader
+          entityType="service"
+          entityId={form.form.id}
+          value={form.form.images?.length ? form.form.images : (form.form.imageUrl ? [form.form.imageUrl] : [])}
+          onChange={urls => form.setForm(prev => ({
+            ...prev,
+            images: urls,
+            imageUrl: urls[0] || '',
+          }))}
+          onPendingChange={setPendingMedia}
+        />
       </div>
 
       <div className="form-section">

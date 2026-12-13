@@ -342,5 +342,19 @@
   "Backoffice.IntegrationField.GOOGLE_IMPERSONATED_USER": "User to impersonate (optional)",
   "Backoffice.IntegrationField.WEB_APP_URL": "Public website URL",
   "Backoffice.IntegrationField.BACKOFFICE_APP_URL": "Backoffice URL",
-  "Backoffice.IntegrationField.APP_TIMEZONE": "Default timezone"
+  "Backoffice.IntegrationField.APP_TIMEZONE": "Default timezone",
+  "Backoffice.Images": "Images",
+  "Backoffice.ImagesHint": "Upload one or more images. The first one will be the main image for the item.",
+  "Backoffice.UploadImages": "Upload images",
+  "Backoffice.UploadImagesHint": "Drag files here or click. JPG, PNG, WEBP or GIF (max. 10 MB).",
+  "Backoffice.MainImage": "Main",
+  "Backoffice.RemoveImage": "Remove image",
+  "Backoffice.NoImages": "There are no images associated yet.",
+  "Backoffice.ImagesMainHint": "The first image will be the main one; the rest stay in the media gallery.",
+  "Backoffice.MediaAllEntities": "All items",
+  "Backoffice.MediaEntity_service": "Service",
+  "Backoffice.MediaEntity_product": "Product",
+  "Backoffice.MediaEntity_promotion": "Promotion",
+  "Backoffice.MediaEntity_banner": "Banner",
+  "Backoffice.MediaEntity_about": "About"
 }

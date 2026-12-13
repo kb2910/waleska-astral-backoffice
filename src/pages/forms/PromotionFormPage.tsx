@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import EntityFormPage from '../../components/EntityFormPage';
+import MediaUploader from '../../components/MediaUploader';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import promotionService, { type Promotion } from '../../services/promotion.service';
+import mediaService from '../../services/media.service';
 
 const emptyPromotion = (): Partial<Promotion> => ({
   code: '', title: '', language: 'es', discountType: 'percentage',
@@ -13,6 +16,7 @@ const emptyPromotion = (): Partial<Promotion> => ({
 export default function PromotionFormPage() {
   const { t } = useTranslation();
   const { id } = useParams();
+  const [pendingMedia, setPendingMedia] = useState<number[]>([]);
   const form = useEntityForm<Promotion>({
     service: promotionService,
     id,
@@ -21,6 +25,12 @@ export default function PromotionFormPage() {
     createdMessage: t('Backoffice.Created'),
     updatedMessage: t('Backoffice.Updated'),
     errorMessage: t('Backoffice.Error'),
+    afterSave: async saved => {
+      if (pendingMedia.length) {
+        await mediaService.attach(pendingMedia, 'promotion', saved.id);
+        setPendingMedia([]);
+      }
+    },
   });
 
   return (
@@ -70,10 +80,6 @@ export default function PromotionFormPage() {
           <input type="number" className="form-control" value={form.form.maxUses ?? 0} onChange={e => form.setField('maxUses', parseInt(e.target.value) || 0)} />
         </div>
         <div className="form-field">
-          <label>{t('Backoffice.BannerImageURL')}</label>
-          <input className="form-control" value={form.form.bannerImageUrl || ''} onChange={e => form.setField('bannerImageUrl', e.target.value)} />
-        </div>
-        <div className="form-field">
           <label>{t('Backoffice.StartDate')}</label>
           <input type="date" className="form-control" value={form.form.startDate || ''} onChange={e => form.setField('startDate', e.target.value)} />
         </div>
@@ -81,6 +87,18 @@ export default function PromotionFormPage() {
           <label>{t('Backoffice.EndDate')}</label>
           <input type="date" className="form-control" value={form.form.endDate || ''} onChange={e => form.setField('endDate', e.target.value)} />
         </div>
+      </div>
+
+      <div className="form-section">
+        <div className="form-section-title"><i className="fas fa-images" /> {t('Backoffice.Images')}</div>
+        <MediaUploader
+          entityType="promotion"
+          entityId={form.form.id}
+          value={form.form.bannerImageUrl ? [form.form.bannerImageUrl] : []}
+          onChange={urls => form.setField('bannerImageUrl', urls[0] || '')}
+          onPendingChange={setPendingMedia}
+          hint={t('Backoffice.ImagesMainHint')}
+        />
       </div>
 
       <div className="form-section">

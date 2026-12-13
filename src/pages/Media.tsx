@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import mediaService, { type MediaAsset } from '../services/media.service';
+import mediaService, { type MediaAsset, type MediaEntityType, mediaUrl } from '../services/media.service';
 import './CrudPages.css';
 
 export default function Media() {
@@ -10,6 +10,7 @@ export default function Media() {
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState('');
   const [filter, setFilter] = useState('all');
+  const [entityFilter, setEntityFilter] = useState<'all' | MediaEntityType>('all');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const load = async () => {
@@ -92,7 +93,9 @@ export default function Media() {
     return Array.from(folders);
   };
 
-  const filtered = filter === 'all' ? files : files.filter(f => (f.folder || 'root') === filter);
+  const filtered = files
+    .filter(f => filter === 'all' || (f.folder || 'root') === filter)
+    .filter(f => entityFilter === 'all' || f.entityType === entityFilter);
 
   return (
     <div>
@@ -148,6 +151,21 @@ export default function Media() {
         </div>
       )}
 
+      <div className="filter-bar">
+        <select
+          className="form-control media-entity-filter"
+          value={entityFilter}
+          onChange={e => setEntityFilter(e.target.value as 'all' | MediaEntityType)}
+        >
+          <option value="all">{t('Backoffice.MediaAllEntities')}</option>
+          <option value="service">{t('Backoffice.MediaEntity_service')}</option>
+          <option value="product">{t('Backoffice.MediaEntity_product')}</option>
+          <option value="promotion">{t('Backoffice.MediaEntity_promotion')}</option>
+          <option value="banner">{t('Backoffice.MediaEntity_banner')}</option>
+          <option value="about">{t('Backoffice.MediaEntity_about')}</option>
+        </select>
+      </div>
+
       {loading ? (
         <div className="text-center py-4"><i className="fas fa-spinner fa-spin fa-2x" style={{ color: '#7122d0' }} /></div>
       ) : filtered.length === 0 ? (
@@ -163,7 +181,7 @@ export default function Media() {
             <div key={file.id} className="media-card">
               <div className="media-preview">
                 {isImage(file.originalName || file.filename) ? (
-                  <img src={file.url} alt={file.alt || file.originalName || file.filename} style={{ width: '100%', height: '140px', objectFit: 'cover' }} />
+                  <img src={mediaUrl(file.url)} alt={file.alt || file.originalName || file.filename} style={{ width: '100%', height: '140px', objectFit: 'cover' }} />
                 ) : isVideo(file.originalName || file.filename) ? (
                   <i className="fas fa-video" />
                 ) : isPdf(file.originalName || file.filename) ? (
@@ -175,6 +193,12 @@ export default function Media() {
               <div className="media-info" title={file.originalName || file.filename}>
                 {file.originalName || file.filename}
               </div>
+              {file.entityType && (
+                <span className="media-entity-badge">
+                  {t(`Backoffice.MediaEntity_${file.entityType}`)}
+                  {file.entityId ? ` #${file.entityId}` : ''}
+                </span>
+              )}
               <div className="media-actions">
                 <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(file)} title={t('Backoffice.Delete')}>
                   <i className="fas fa-trash" />

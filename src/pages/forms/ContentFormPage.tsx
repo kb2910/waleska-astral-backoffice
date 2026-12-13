@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import EntityFormPage from '../../components/EntityFormPage';
+import MediaUploader from '../../components/MediaUploader';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import contentService, { type ContentSection } from '../../services/content.service';
+import mediaService from '../../services/media.service';
 import {
   SECTION_TYPES,
   cleanList,
@@ -20,6 +23,7 @@ export default function ContentFormPage() {
   const [params] = useSearchParams();
   const sectionFromRoute = (sectionParam || params.get('section') || 'banner') as SectionType;
   const langFromRoute = params.get('lang') || 'es';
+  const [pendingMedia, setPendingMedia] = useState<number[]>([]);
 
   const form = useEntityForm<ContentSection>({
     service: contentService,
@@ -39,6 +43,15 @@ export default function ContentFormPage() {
       buttons: cleanList(current.buttons, ['text', 'url']),
       paragraphs: current.paragraphs?.filter(p => p?.trim()),
     }),
+    afterSave: async saved => {
+      if (
+        pendingMedia.length &&
+        (sectionFromRoute === 'banner' || sectionFromRoute === 'about')
+      ) {
+        await mediaService.attach(pendingMedia, sectionFromRoute, saved.id);
+        setPendingMedia([]);
+      }
+    },
   });
 
   const sectionKey = (form.form.sectionKey || sectionFromRoute) as SectionType;
@@ -292,10 +305,23 @@ export default function ContentFormPage() {
       <div className="form-section">
         <div className="form-section-title"><i className="fas fa-sliders-h" /> {t('Backoffice.General')}</div>
         <div className="form-grid">
-          <div className="form-field">
-            <label>{sectionKey === 'footer' ? t('Backoffice.LogoURL') : t('Backoffice.ImageURL')}</label>
-            <input className="form-control" value={form.form.imageUrl || ''} onChange={e => form.setField('imageUrl', e.target.value)} />
-          </div>
+          {(sectionKey === 'banner' || sectionKey === 'about') ? (
+            <div className="form-field full">
+              <MediaUploader
+                entityType={sectionKey}
+                entityId={form.form.id}
+                value={form.form.imageUrl ? [form.form.imageUrl] : []}
+                onChange={urls => form.setField('imageUrl', urls[0] || '')}
+                onPendingChange={setPendingMedia}
+                hint={t('Backoffice.ImagesMainHint')}
+              />
+            </div>
+          ) : (
+            <div className="form-field">
+              <label>{sectionKey === 'footer' ? t('Backoffice.LogoURL') : t('Backoffice.ImageURL')}</label>
+              <input className="form-control" value={form.form.imageUrl || ''} onChange={e => form.setField('imageUrl', e.target.value)} />
+            </div>
+          )}
           {(sectionKey === 'banner' || sectionKey === 'about') && (
             <div className="form-field">
               <label>{t('Backoffice.VideoURL')}</label>

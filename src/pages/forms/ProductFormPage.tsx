@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import EntityFormPage from '../../components/EntityFormPage';
+import MediaUploader from '../../components/MediaUploader';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import productService, { type Product } from '../../services/product.service';
+import mediaService from '../../services/media.service';
 
 const emptyProduct = (): Partial<Product> => ({
   name: '', description: '', language: 'es', type: '', price: 0,
@@ -13,6 +16,7 @@ const emptyProduct = (): Partial<Product> => ({
 export default function ProductFormPage() {
   const { t } = useTranslation();
   const { id } = useParams();
+  const [pendingMedia, setPendingMedia] = useState<number[]>([]);
   const form = useEntityForm<Product>({
     service: productService,
     id,
@@ -21,6 +25,12 @@ export default function ProductFormPage() {
     createdMessage: t('Backoffice.Created'),
     updatedMessage: t('Backoffice.Updated'),
     errorMessage: t('Backoffice.Error'),
+    afterSave: async saved => {
+      if (pendingMedia.length) {
+        await mediaService.attach(pendingMedia, 'product', saved.id);
+        setPendingMedia([]);
+      }
+    },
   });
 
   return (
@@ -71,10 +81,6 @@ export default function ProductFormPage() {
           <input type="number" className="form-control" value={form.form.stock ?? 0} onChange={e => form.setField('stock', parseInt(e.target.value) || 0)} />
         </div>
         <div className="form-field full">
-          <label>{t('Backoffice.ImageURL')}</label>
-          <input className="form-control" value={form.form.imageUrl || ''} onChange={e => form.setField('imageUrl', e.target.value)} />
-        </div>
-        <div className="form-field full">
           <label>{t('Backoffice.ExternalURL')}</label>
           <input className="form-control" value={form.form.externalUrl || ''} onChange={e => form.setField('externalUrl', e.target.value)} />
         </div>
@@ -82,6 +88,21 @@ export default function ProductFormPage() {
           <label>{t('Backoffice.SortOrder')}</label>
           <input type="number" className="form-control" value={form.form.sortOrder ?? 0} onChange={e => form.setField('sortOrder', parseInt(e.target.value) || 0)} />
         </div>
+      </div>
+
+      <div className="form-section">
+        <div className="form-section-title"><i className="fas fa-images" /> {t('Backoffice.Images')}</div>
+        <MediaUploader
+          entityType="product"
+          entityId={form.form.id}
+          value={form.form.galleryImages?.length ? form.form.galleryImages : (form.form.imageUrl ? [form.form.imageUrl] : [])}
+          onChange={urls => form.setForm(prev => ({
+            ...prev,
+            galleryImages: urls,
+            imageUrl: urls[0] || '',
+          }))}
+          onPendingChange={setPendingMedia}
+        />
       </div>
 
       <div className="form-section">

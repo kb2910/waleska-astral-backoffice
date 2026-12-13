@@ -342,5 +342,19 @@
   "Backoffice.IntegrationField.GOOGLE_IMPERSONATED_USER": "Usuario a impersonar (opcional)",
   "Backoffice.IntegrationField.WEB_APP_URL": "URL de la web pública",
   "Backoffice.IntegrationField.BACKOFFICE_APP_URL": "URL del backoffice",
-  "Backoffice.IntegrationField.APP_TIMEZONE": "Zona horaria por defecto"
+  "Backoffice.IntegrationField.APP_TIMEZONE": "Zona horaria por defecto",
+  "Backoffice.Images": "Imágenes",
+  "Backoffice.ImagesHint": "Sube una o varias imágenes. La primera será la principal del elemento.",
+  "Backoffice.UploadImages": "Subir imágenes",
+  "Backoffice.UploadImagesHint": "Arrastra archivos aquí o haz clic. JPG, PNG, WEBP o GIF (máx. 10 MB).",
+  "Backoffice.MainImage": "Principal",
+  "Backoffice.RemoveImage": "Quitar imagen",
+  "Backoffice.NoImages": "Todavía no hay imágenes asociadas.",
+  "Backoffice.ImagesMainHint": "La primera imagen será la principal; las demás quedan en la galería de media.",
+  "Backoffice.MediaAllEntities": "Todos los elementos",
+  "Backoffice.MediaEntity_service": "Servicio",
+  "Backoffice.MediaEntity_product": "Producto",
+  "Backoffice.MediaEntity_promotion": "Promoción",
+  "Backoffice.MediaEntity_banner": "Banner",
+  "Backoffice.MediaEntity_about": "Nosotros / About"
 }

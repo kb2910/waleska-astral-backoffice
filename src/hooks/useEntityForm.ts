@@ -18,6 +18,8 @@ interface UseEntityFormOptions<T> {
   errorMessage: string;
   validate?: (form: Partial<T>) => string[];
   transform?: (form: Partial<T>) => Partial<T>;
+  /** Se ejecuta después de crear/actualizar, antes de volver al listado. */
+  afterSave?: (saved: T) => Promise<void> | void;
 }
 
 /**
@@ -34,6 +36,7 @@ export function useEntityForm<T extends { id?: number }>({
   errorMessage,
   validate,
   transform,
+  afterSave,
 }: UseEntityFormOptions<T>) {
   const navigate = useNavigate();
   const numericId = id && /^\d+$/.test(id) ? Number(id) : undefined;
@@ -89,12 +92,21 @@ export function useEntityForm<T extends { id?: number }>({
     setMessage('');
     try {
       const payload = transform ? transform(form) : form;
+      let saved: unknown;
       if (numericId) {
-        await service.update(numericId, payload);
+        saved = await service.update(numericId, payload);
       } else if (service.create) {
-        await service.create(payload);
+        saved = await service.create(payload);
       } else {
         throw new Error('CREATE_NOT_SUPPORTED');
+      }
+      if (afterSave) {
+        try {
+          await afterSave(saved as T);
+        } catch {
+          // El registro ya se guardó; un fallo de post-guardado no debe
+          // impedir volver al listado.
+        }
       }
       navigate(backTo, { state: { message: numericId ? updatedMessage : createdMessage } });
     } catch (e: any) {
