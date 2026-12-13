@@ -51,6 +51,7 @@ export default function Promotions() {
                 <th>{t('Backoffice.ID')}</th>
                 <th>{t('Backoffice.Code')}</th>
                 <th>{t('Backoffice.Title')}</th>
+                <th>{t('Backoffice.AppliesTo')}</th>
                 <th>{t('Backoffice.Type')}</th>
                 <th>{t('Backoffice.Value')}</th>
                 <th>{t('Backoffice.Uses')}</th>
@@ -64,6 +65,14 @@ export default function Promotions() {
                   <td>{item.id}</td>
                   <td><code>{item.code}</code></td>
                   <td>{item.title}</td>
+                  <td className="promotion-applies-cell">
+                    <span className="promotion-applies-badge">
+                      {(item.applicableProductIds || []).length} {t('Backoffice.TargetProductsShort')}
+                    </span>
+                    <span className="promotion-applies-badge">
+                      {(item.applicableServiceIds || []).length} {t('Backoffice.TargetServicesShort')}
+                    </span>
+                  </td>
                   <td>{item.discountType}</td>
                   <td>{item.discountType === 'percentage' ? `${item.discountValue}%` : `$${item.discountValue}`}</td>
                   <td>{item.currentUses || 0}/{item.maxUses || '∞'}</td>
@@ -74,7 +83,7 @@ export default function Promotions() {
                   </td>
                 </tr>
               ))}
-              {items.length === 0 && <tr><td colSpan={8} className="text-center text-muted">{t('Backoffice.NoPromotions')}</td></tr>}
+              {items.length === 0 && <tr><td colSpan={9} className="text-center text-muted">{t('Backoffice.NoPromotions')}</td></tr>}
             </tbody>
           </table>
         </div>

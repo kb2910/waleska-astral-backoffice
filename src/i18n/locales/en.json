@@ -356,5 +356,11 @@
   "Backoffice.MediaEntity_product": "Product",
   "Backoffice.MediaEntity_promotion": "Promotion",
   "Backoffice.MediaEntity_banner": "Banner",
-  "Backoffice.MediaEntity_about": "About"
+  "Backoffice.MediaEntity_about": "About",
+  "Backoffice.AppliesTo": "Applies to",
+  "Backoffice.AppliesToHint": "Select the products and/or services this promotion applies to. If you select none, it applies to all.",
+  "Backoffice.SearchProducts": "Search product...",
+  "Backoffice.SearchServices": "Search service...",
+  "Backoffice.TargetProductsShort": "prod.",
+  "Backoffice.TargetServicesShort": "serv."
 }

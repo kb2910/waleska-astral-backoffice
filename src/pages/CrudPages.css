@@ -651,6 +651,19 @@ select.form-control {
   letter-spacing: 0.3px;
 }
 
+.promotion-applies-badge {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(113, 34, 208, 0.14);
+  border: 1px solid rgba(113, 34, 208, 0.35);
+  color: #c9a6ff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .upload-area {
   border: 2px dashed #333;
   border-radius: 12px;

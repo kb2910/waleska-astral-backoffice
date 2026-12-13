@@ -16,6 +16,7 @@ export interface Promotion {
   bannerImageUrl?: string;
   isActive: boolean;
   applicableProductIds?: number[];
+  applicableServiceIds?: number[];
   createdAt: string;
   updatedAt: string;
 }
