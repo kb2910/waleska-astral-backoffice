@@ -17,6 +17,7 @@ export interface Booking {
   serviceId?: number;
   serviceTitle: string;
   servicePrice?: string;
+  promotionCode?: string;
   clientName: string;
   clientEmail: string;
   clientPhone?: string;

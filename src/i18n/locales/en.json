@@ -362,5 +362,6 @@
   "Backoffice.SearchProducts": "Search product...",
   "Backoffice.SearchServices": "Search service...",
   "Backoffice.TargetProductsShort": "prod.",
-  "Backoffice.TargetServicesShort": "serv."
+  "Backoffice.TargetServicesShort": "serv.",
+  "Backoffice.PromotionCode": "Promotion code"
 }

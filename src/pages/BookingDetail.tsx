@@ -218,6 +218,7 @@ export default function BookingDetail() {
             <div className="detail-row"><span>{t('Backoffice.Duration')}</span><strong>{booking.durationMinutes ? `${booking.durationMinutes} min` : '-'}</strong></div>
             <div className="detail-row"><span>{t('Backoffice.Created')}</span><strong>{new Date(booking.createdAt).toLocaleString()}</strong></div>
             <div className="detail-row"><span>{t('Backoffice.ConfirmationToken')}</span><code className="detail-code">{booking.confirmationToken || '-'}</code></div>
+            <div className="detail-row"><span>{t('Backoffice.PromotionCode')}</span><code className="detail-code">{booking.promotionCode || '-'}</code></div>
             <div className="detail-row"><span>{t('Backoffice.Notes')}</span><strong>{booking.notes || '-'}</strong></div>
             <div className="detail-row"><span>{t('Backoffice.AdminNotes')}</span><strong>{booking.adminNotes || '-'}</strong></div>
             {booking.rejectionReason && (
