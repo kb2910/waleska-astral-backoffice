@@ -363,5 +363,16 @@
   "Backoffice.SearchServices": "Buscar servicio...",
   "Backoffice.TargetProductsShort": "prod.",
   "Backoffice.TargetServicesShort": "serv.",
-  "Backoffice.PromotionCode": "Código de promoción"
+  "Backoffice.PromotionCode": "Código de promoción",
+  "Backoffice.Comments": "Comentarios",
+  "Backoffice.CommentsSubtitle": "Revisa y aprueba los comentarios enviados desde la web.",
+  "Backoffice.CommentsCount": "comentarios",
+  "Backoffice.NoComments": "No hay comentarios en este estado.",
+  "Backoffice.Approved": "Aprobado",
+  "Backoffice.Rejected": "Rechazado",
+  "Backoffice.Approve": "Aprobar",
+  "Backoffice.Reject": "Rechazar",
+  "Backoffice.CommentApproved": "Comentario aprobado y publicado en la web.",
+  "Backoffice.CommentRejected": "Comentario rechazado.",
+  "Backoffice.CommentRejectConfirm": "¿Rechazar este comentario? No se mostrará en la web."
 }

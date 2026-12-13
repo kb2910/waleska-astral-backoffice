@@ -363,5 +363,16 @@
   "Backoffice.SearchServices": "Search service...",
   "Backoffice.TargetProductsShort": "prod.",
   "Backoffice.TargetServicesShort": "serv.",
-  "Backoffice.PromotionCode": "Promotion code"
+  "Backoffice.PromotionCode": "Promotion code",
+  "Backoffice.Comments": "Comments",
+  "Backoffice.CommentsSubtitle": "Review and approve comments submitted from the website.",
+  "Backoffice.CommentsCount": "comments",
+  "Backoffice.NoComments": "There are no comments in this status.",
+  "Backoffice.Approved": "Approved",
+  "Backoffice.Rejected": "Rejected",
+  "Backoffice.Approve": "Approve",
+  "Backoffice.Reject": "Reject",
+  "Backoffice.CommentApproved": "Comment approved and published on the website.",
+  "Backoffice.CommentRejected": "Comment rejected.",
+  "Backoffice.CommentRejectConfirm": "Reject this comment? It will not be shown on the website."
 }

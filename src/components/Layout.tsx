@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { labelKey: 'Backoffice.Availability', icon: 'fas fa-clock', route: '/availability', keywords: 'availability disponibilidad horarios schedule hours' },
   { labelKey: 'Backoffice.BlockedSlots', icon: 'fas fa-ban', route: '/blocked-slots', keywords: 'blocked bloqueos vacaciones dias libres holidays' },
   { labelKey: 'Backoffice.Testimonials', icon: 'fas fa-quote-right', route: '/testimonials', keywords: 'testimonials testimonios reviews' },
+  { labelKey: 'Backoffice.Comments', icon: 'fas fa-comments', route: '/comments', keywords: 'comments comentarios opiniones aprobar pendientes' },
   { labelKey: 'Backoffice.Settings', icon: 'fas fa-cog', route: '/settings', keywords: 'settings configuracion config setup' },
   { labelKey: 'Backoffice.Integrations', icon: 'fas fa-plug', route: '/integrations', keywords: 'integrations integraciones smtp correo email google meet calendar credenciales' },
   { labelKey: 'Backoffice.ChatConfig', icon: 'fas fa-robot', route: '/chat-config', keywords: 'chat config bot ai inteligencia' },
