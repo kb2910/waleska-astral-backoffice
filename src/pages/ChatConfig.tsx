@@ -11,6 +11,7 @@ export default function ChatConfig() {
   const location = useLocation();
   const [items, setItems] = useState<ChatConfigType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [lang, setLang] = useState('es');
   const message = getRouteMessage(location);
 
   const load = async () => {
@@ -23,6 +24,8 @@ export default function ChatConfig() {
   };
 
   useEffect(() => { load(); }, []);
+
+  const filtered = items.filter(item => (item.language || '').toLowerCase() === lang);
 
   const remove = async (id: number) => {
     if (!confirm(t('Backoffice.ConfirmDelete'))) return;
@@ -37,6 +40,11 @@ export default function ChatConfig() {
         <button className="btn btn-primary" onClick={() => navigate('/chat-config/new')}>
           <i className="fas fa-plus" /> {t('Backoffice.CreateNewChatConfig')}
         </button>
+      </div>
+
+      <div className="lang-tabs">
+        <button className={`lang-tab ${lang === 'es' ? 'active' : ''}`} onClick={() => setLang('es')}>Español</button>
+        <button className={`lang-tab ${lang === 'en' ? 'active' : ''}`} onClick={() => setLang('en')}>English</button>
       </div>
 
       {message && <div className={`alert ${message.startsWith(t('Backoffice.Error')) ? 'alert-danger' : 'alert-success'}`}>{message}</div>}
@@ -57,7 +65,7 @@ export default function ChatConfig() {
               </tr>
             </thead>
             <tbody>
-              {items.map(item => (
+              {filtered.map(item => (
                 <tr key={item.id}>
                   <td>{item.id}</td>
                   <td>{item.language?.toUpperCase()}</td>
@@ -70,7 +78,7 @@ export default function ChatConfig() {
                   </td>
                 </tr>
               ))}
-              {items.length === 0 && <tr><td colSpan={6} className="text-center text-muted">{t('Backoffice.NoChatConfigs')}</td></tr>}
+              {filtered.length === 0 && <tr><td colSpan={6} className="text-center text-muted">{t('Backoffice.NoChatConfigs')}</td></tr>}
             </tbody>
           </table>
         </div>

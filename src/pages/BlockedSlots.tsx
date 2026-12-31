@@ -4,7 +4,12 @@ import availabilityService, { type BlockedSlot } from '../services/availability.
 import serviceService, { type ServiceEntity } from '../services/service.service';
 import './CrudPages.css';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+};
 
 const emptyBlock = (): Partial<BlockedSlot> => ({
   date: today(),
@@ -60,6 +65,11 @@ export default function BlockedSlots() {
   const submit = async () => {
     if (!form.date) {
       setMessage(t('Backoffice.DateRequired'));
+      setIsError(true);
+      return;
+    }
+    if (form.date < today()) {
+      setMessage(t('Backoffice.BlockedSlotDatePast'));
       setIsError(true);
       return;
     }
@@ -131,7 +141,7 @@ export default function BlockedSlots() {
             <div className="form-grid cols-3">
               <div className="form-field">
                 <label>{t('Backoffice.Date')}</label>
-                <input type="date" className="form-control" value={form.date || ''} onChange={e => setField('date', e.target.value)} />
+                <input type="date" className="form-control" min={today()} value={form.date || ''} onChange={e => setField('date', e.target.value)} />
               </div>
               <div className="form-field">
                 <label>{t('Backoffice.Service')}</label>

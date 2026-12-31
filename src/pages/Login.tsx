@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
+import { APP_VERSION } from '../config/version';
 import './Login.css';
 
 export default function Login() {
@@ -67,6 +68,7 @@ export default function Login() {
             )}
           </button>
         </form>
+        <p className="login-version">v{APP_VERSION}</p>
       </div>
     </div>
   );

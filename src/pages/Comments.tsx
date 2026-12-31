@@ -9,6 +9,7 @@ export default function Comments() {
   const { t } = useTranslation();
   const [items, setItems] = useState<CommentItem[]>([]);
   const [filter, setFilter] = useState<'all' | CommentStatus>('pending');
+  const [lang, setLang] = useState('es');
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [message, setMessage] = useState('');
@@ -27,6 +28,8 @@ export default function Comments() {
   }, [filter]);
 
   useEffect(() => { load(); }, [load]);
+
+  const filteredItems = items.filter(item => (item.language || '').toLowerCase() === lang);
 
   const approve = async (item: CommentItem) => {
     setBusyId(item.id);
@@ -87,7 +90,12 @@ export default function Comments() {
           <h4>{t('Backoffice.Comments')}</h4>
           <p className="page-subtitle">{t('Backoffice.CommentsSubtitle')}</p>
         </div>
-        <span className="media-count">{items.length} {t('Backoffice.CommentsCount')}</span>
+        <span className="media-count">{filteredItems.length} {t('Backoffice.CommentsCount')}</span>
+      </div>
+
+      <div className="lang-tabs">
+        <button className={`lang-tab ${lang === 'es' ? 'active' : ''}`} onClick={() => setLang('es')}>Español</button>
+        <button className={`lang-tab ${lang === 'en' ? 'active' : ''}`} onClick={() => setLang('en')}>English</button>
       </div>
 
       {message && (
@@ -126,7 +134,7 @@ export default function Comments() {
               </tr>
             </thead>
             <tbody>
-              {items.map(item => (
+              {filteredItems.map(item => (
                 <tr key={item.id}>
                   <td>{item.id}</td>
                   <td>
@@ -182,7 +190,7 @@ export default function Comments() {
                   </td>
                 </tr>
               ))}
-              {items.length === 0 && (
+              {filteredItems.length === 0 && (
                 <tr>
                   <td colSpan={8} className="text-center text-muted">{t('Backoffice.NoComments')}</td>
                 </tr>

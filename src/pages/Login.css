@@ -7,6 +7,14 @@
   padding: 20px;
 }
 
+.login-version {
+  margin: 18px 0 0;
+  text-align: center;
+  color: #5f6b85;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
 .login-card {
   width: 100%;
   max-width: 400px;

@@ -11,6 +11,7 @@ export default function Services() {
   const location = useLocation();
   const [items, setItems] = useState<ServiceEntity[]>([]);
   const [loading, setLoading] = useState(true);
+  const [lang, setLang] = useState('es');
   const message = getRouteMessage(location);
 
   const load = async () => {
@@ -23,6 +24,8 @@ export default function Services() {
   };
 
   useEffect(() => { load(); }, []);
+
+  const filtered = items.filter(item => (item.language || '').toLowerCase() === lang);
 
   const remove = async (id: number) => {
     if (!confirm(t('Backoffice.ConfirmDelete'))) return;
@@ -37,6 +40,11 @@ export default function Services() {
         <button className="btn btn-primary" onClick={() => navigate('/services/new')}>
           <i className="fas fa-plus" /> {t('Backoffice.CreateNewService')}
         </button>
+      </div>
+
+      <div className="lang-tabs">
+        <button className={`lang-tab ${lang === 'es' ? 'active' : ''}`} onClick={() => setLang('es')}>Español</button>
+        <button className={`lang-tab ${lang === 'en' ? 'active' : ''}`} onClick={() => setLang('en')}>English</button>
       </div>
 
       {message && <div className={`alert ${message.startsWith(t('Backoffice.Error')) ? 'alert-danger' : 'alert-success'}`}>{message}</div>}
@@ -60,7 +68,7 @@ export default function Services() {
               </tr>
             </thead>
             <tbody>
-              {items.map(item => (
+              {filtered.map(item => (
                 <tr key={item.id}>
                   <td>{item.id}</td>
                   <td>{item.title}</td>
@@ -76,7 +84,7 @@ export default function Services() {
                   </td>
                 </tr>
               ))}
-              {items.length === 0 && <tr><td colSpan={9} className="text-center text-muted">{t('Backoffice.NoServices')}</td></tr>}
+              {filtered.length === 0 && <tr><td colSpan={9} className="text-center text-muted">{t('Backoffice.NoServices')}</td></tr>}
             </tbody>
           </table>
         </div>

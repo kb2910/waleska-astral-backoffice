@@ -11,6 +11,7 @@ export default function Promotions() {
   const location = useLocation();
   const [items, setItems] = useState<Promotion[]>([]);
   const [loading, setLoading] = useState(true);
+  const [lang, setLang] = useState('es');
   const message = getRouteMessage(location);
 
   const load = async () => {
@@ -23,6 +24,8 @@ export default function Promotions() {
   };
 
   useEffect(() => { load(); }, []);
+
+  const filtered = items.filter(item => (item.language || '').toLowerCase() === lang);
 
   const remove = async (id: number) => {
     if (!confirm(t('Backoffice.ConfirmDelete'))) return;
@@ -37,6 +40,11 @@ export default function Promotions() {
         <button className="btn btn-primary" onClick={() => navigate('/promotions/new')}>
           <i className="fas fa-plus" /> {t('Backoffice.CreateNewPromotion')}
         </button>
+      </div>
+
+      <div className="lang-tabs">
+        <button className={`lang-tab ${lang === 'es' ? 'active' : ''}`} onClick={() => setLang('es')}>Español</button>
+        <button className={`lang-tab ${lang === 'en' ? 'active' : ''}`} onClick={() => setLang('en')}>English</button>
       </div>
 
       {message && <div className={`alert ${message.startsWith(t('Backoffice.Error')) ? 'alert-danger' : 'alert-success'}`}>{message}</div>}
@@ -60,7 +68,7 @@ export default function Promotions() {
               </tr>
             </thead>
             <tbody>
-              {items.map(item => (
+              {filtered.map(item => (
                 <tr key={item.id}>
                   <td>{item.id}</td>
                   <td><code>{item.code}</code></td>
@@ -83,7 +91,7 @@ export default function Promotions() {
                   </td>
                 </tr>
               ))}
-              {items.length === 0 && <tr><td colSpan={9} className="text-center text-muted">{t('Backoffice.NoPromotions')}</td></tr>}
+              {filtered.length === 0 && <tr><td colSpan={9} className="text-center text-muted">{t('Backoffice.NoPromotions')}</td></tr>}
             </tbody>
           </table>
         </div>

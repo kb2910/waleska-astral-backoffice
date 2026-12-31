@@ -8,6 +8,7 @@ import promotionService, { type Promotion } from '../../services/promotion.servi
 import productService, { type Product } from '../../services/product.service';
 import serviceService, { type ServiceEntity } from '../../services/service.service';
 import mediaService from '../../services/media.service';
+import { todayLocalDate } from '../../utils/date';
 
 const emptyPromotion = (): Partial<Promotion> => ({
   code: '', title: '', language: 'es', discountType: 'percentage',
@@ -52,6 +53,24 @@ export default function PromotionFormPage() {
     createdMessage: t('Backoffice.Created'),
     updatedMessage: t('Backoffice.Updated'),
     errorMessage: t('Backoffice.Error'),
+    validate: current => {
+      const errors: string[] = [];
+      const today = todayLocalDate();
+      if (!current.startDate?.trim()) {
+        errors.push(t('Backoffice.StartDateRequired'));
+      } else if (current.startDate < today) {
+        errors.push(t('Backoffice.PromotionStartDatePast'));
+      }
+      if (!current.endDate?.trim()) {
+        errors.push(t('Backoffice.EndDateRequired'));
+      } else if (current.endDate < today) {
+        errors.push(t('Backoffice.PromotionEndDatePast'));
+      }
+      if (current.startDate && current.endDate && current.endDate < current.startDate) {
+        errors.push(t('Backoffice.PromotionEndBeforeStart'));
+      }
+      return errors;
+    },
     afterSave: async saved => {
       if (pendingMedia.length) {
         await mediaService.attach(pendingMedia, 'promotion', saved.id);
@@ -91,6 +110,7 @@ export default function PromotionFormPage() {
       loading={form.loading}
       saving={form.saving}
       message={form.message}
+      validationErrors={form.validationErrors}
       onSubmit={form.submit}
       onCancel={form.cancel}
     >
@@ -131,11 +151,11 @@ export default function PromotionFormPage() {
         </div>
         <div className="form-field">
           <label>{t('Backoffice.StartDate')}</label>
-          <input type="date" className="form-control" value={form.form.startDate || ''} onChange={e => form.setField('startDate', e.target.value)} />
+          <input type="date" className="form-control" min={todayLocalDate()} value={form.form.startDate || ''} onChange={e => form.setField('startDate', e.target.value)} />
         </div>
         <div className="form-field">
           <label>{t('Backoffice.EndDate')}</label>
-          <input type="date" className="form-control" value={form.form.endDate || ''} onChange={e => form.setField('endDate', e.target.value)} />
+          <input type="date" className="form-control" min={form.form.startDate || todayLocalDate()} value={form.form.endDate || ''} onChange={e => form.setField('endDate', e.target.value)} />
         </div>
       </div>
 

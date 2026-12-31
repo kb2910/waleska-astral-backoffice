@@ -17,7 +17,8 @@ export default function Users() {
     setLoading(true);
     try {
       const res = await userService.getAll();
-      setItems(Array.isArray(res?.data) ? res.data : []);
+      const all = Array.isArray(res?.data) ? res.data : [];
+      setItems(all.filter(user => (user.role || 'user') === 'admin'));
     } catch { setItems([]); }
     setLoading(false);
   };
@@ -37,7 +38,10 @@ export default function Users() {
   return (
     <div>
       <div className="page-header">
-        <h4>{t('Backoffice.Users')}</h4>
+        <div>
+          <h4>{t('Backoffice.Users')}</h4>
+          <p className="page-subtitle">{t('Backoffice.UsersSubtitle')}</p>
+        </div>
         <button className="btn btn-primary" onClick={() => navigate('/users/new')}>
           <i className="fas fa-plus" /> {t('Backoffice.CreateNewUser')}
         </button>

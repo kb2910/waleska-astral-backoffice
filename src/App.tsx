@@ -19,6 +19,7 @@ import Integrations from './pages/Integrations';
 import ChatConfig from './pages/ChatConfig';
 import Media from './pages/Media';
 import Users from './pages/Users';
+import Clients from './pages/Clients';
 import ContentFormPage from './pages/forms/ContentFormPage';
 import ServiceFormPage from './pages/forms/ServiceFormPage';
 import ProductFormPage from './pages/forms/ProductFormPage';
@@ -75,8 +76,10 @@ export default function App() {
           <Route path="chat-config/:id/edit" element={<ChatConfigFormPage />} />
           <Route path="media" element={<Media />} />
           <Route path="users" element={<Users />} />
-          <Route path="users/new" element={<UserFormPage />} />
-          <Route path="users/:id/edit" element={<UserFormPage />} />
+          <Route path="users/new" element={<UserFormPage mode="admin" />} />
+          <Route path="users/:id/edit" element={<UserFormPage mode="admin" />} />
+          <Route path="clients" element={<Clients />} />
+          <Route path="clients/:id/edit" element={<UserFormPage mode="client" />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
