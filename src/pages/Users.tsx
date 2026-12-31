@@ -65,7 +65,7 @@ export default function Users() {
               {items.map(item => (
                 <tr key={item.id}>
                   <td>{item.id}</td>
-                  <td>{item.name}</td>
+                  <td>{ [item.name, item.lastName].filter(Boolean).join(' ') }</td>
                   <td>{item.email}</td>
                   <td>{item.phone || '-'}</td>
                   <td><span className="badge badge-secondary">{item.role === 'admin' ? t('Backoffice.RoleAdmin') : t('Backoffice.RoleUser')}</span></td>

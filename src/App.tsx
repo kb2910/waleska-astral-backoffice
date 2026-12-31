@@ -13,6 +13,7 @@ import Availability from './pages/Availability';
 import BlockedSlots from './pages/BlockedSlots';
 import Testimonials from './pages/Testimonials';
 import Comments from './pages/Comments';
+import Reminders from './pages/Reminders';
 import Settings from './pages/Settings';
 import Integrations from './pages/Integrations';
 import ChatConfig from './pages/ChatConfig';
@@ -64,6 +65,7 @@ export default function App() {
           <Route path="blocked-slots" element={<BlockedSlots />} />
           <Route path="testimonials" element={<Testimonials />} />
           <Route path="comments" element={<Comments />} />
+          <Route path="reminders" element={<Reminders />} />
           <Route path="testimonials/new" element={<TestimonialFormPage />} />
           <Route path="testimonials/:id/edit" element={<TestimonialFormPage />} />
           <Route path="settings" element={<Settings />} />

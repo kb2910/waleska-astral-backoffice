@@ -1,15 +1,22 @@
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import EntityFormPage from '../../components/EntityFormPage';
 import { useEntityForm } from '../../hooks/useEntityForm';
 import userService, { type AdminUser, type UserRole } from '../../services/user.service';
+import locationService, { type CountryOption } from '../../services/location.service';
 
 const emptyUser = (): Partial<AdminUser> => ({
   name: '',
+  lastName: '',
   email: '',
   hash: '',
   phone: '',
   address: '',
+  birthDate: '',
+  birthTime: '',
+  birthCountry: '',
+  birthCity: '',
   role: 'user',
   is_active: true,
 });
@@ -17,6 +24,9 @@ const emptyUser = (): Partial<AdminUser> => ({
 export default function UserFormPage() {
   const { t } = useTranslation();
   const { id } = useParams();
+  const [countries, setCountries] = useState<CountryOption[]>([]);
+  const [cities, setCities] = useState<string[]>([]);
+  const [loadingCities, setLoadingCities] = useState(false);
 
   const form = useEntityForm<AdminUser>({
     service: userService,
@@ -49,9 +59,41 @@ export default function UserFormPage() {
       // La API no devuelve el hash, así que el campo empieza vacío.
       // Solo se envía si el usuario escribió una contraseña nueva; vacío = no cambiar.
       if (!payload.hash?.trim()) delete payload.hash;
+      for (const field of ['lastName', 'birthDate', 'birthTime', 'birthCountry', 'birthCity'] as const) {
+        if (!payload[field]?.trim()) delete payload[field];
+      }
       return payload;
     },
   });
+
+  useEffect(() => {
+    let active = true;
+    locationService.getCountries()
+      .then(list => { if (active) setCountries(Array.isArray(list) ? list : []); })
+      .catch(() => { if (active) setCountries([]); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const countryName = form.form.birthCountry;
+    if (!countryName) {
+      setCities([]);
+      setLoadingCities(false);
+      return;
+    }
+    const country = countries.find(item => item.name === countryName);
+    if (!country) {
+      setCities([]);
+      return;
+    }
+
+    let active = true;
+    setLoadingCities(true);
+    locationService.getCities(country.code)
+      .then(list => { if (active) { setCities(Array.isArray(list) ? list : []); setLoadingCities(false); } })
+      .catch(() => { if (active) { setCities([]); setLoadingCities(false); } });
+    return () => { active = false; };
+  }, [form.form.birthCountry, countries]);
 
   return (
     <EntityFormPage
@@ -69,6 +111,10 @@ export default function UserFormPage() {
         <div className="form-field">
           <label>{t('Backoffice.Name')} <span className="text-danger">*</span></label>
           <input className="form-control" value={form.form.name || ''} onChange={e => form.setField('name', e.target.value)} />
+        </div>
+        <div className="form-field">
+          <label>{t('Backoffice.LastName')}</label>
+          <input className="form-control" value={form.form.lastName || ''} onChange={e => form.setField('lastName', e.target.value)} />
         </div>
         <div className="form-field">
           <label>{t('Backoffice.Email')} <span className="text-danger">*</span></label>
@@ -95,6 +141,46 @@ export default function UserFormPage() {
         <div className="form-field full">
           <label>{t('Backoffice.Address')} <span className="text-danger">*</span></label>
           <input className="form-control" value={form.form.address || ''} onChange={e => form.setField('address', e.target.value)} />
+        </div>
+        <div className="form-field">
+          <label>{t('Backoffice.BirthDate')}</label>
+          <input type="date" className="form-control" value={form.form.birthDate || ''} onChange={e => form.setField('birthDate', e.target.value)} />
+        </div>
+        <div className="form-field">
+          <label>{t('Backoffice.BirthTime')}</label>
+          <input type="time" className="form-control" value={form.form.birthTime || ''} onChange={e => form.setField('birthTime', e.target.value)} />
+        </div>
+        <div className="form-field">
+          <label>{t('Backoffice.BirthCountry')}</label>
+          <select
+            className="form-control"
+            value={form.form.birthCountry || ''}
+            onChange={e => {
+              form.setField('birthCountry', e.target.value);
+              form.setField('birthCity', '');
+            }}
+          >
+            <option value="">{t('Backoffice.SelectCountry')}</option>
+            {countries.map(country => (
+              <option key={country.code} value={country.name}>{country.name}</option>
+            ))}
+          </select>
+        </div>
+        <div className="form-field">
+          <label>{t('Backoffice.BirthCity')}</label>
+          <select
+            className="form-control"
+            value={form.form.birthCity || ''}
+            disabled={!form.form.birthCountry || loadingCities}
+            onChange={e => form.setField('birthCity', e.target.value)}
+          >
+            <option value="">
+              {loadingCities ? t('Backoffice.LoadingCities') : t('Backoffice.SelectCity')}
+            </option>
+            {cities.map(city => (
+              <option key={city} value={city}>{city}</option>
+            ))}
+          </select>
         </div>
         <div className="form-field">
           <label>{t('Backoffice.Role')}</label>

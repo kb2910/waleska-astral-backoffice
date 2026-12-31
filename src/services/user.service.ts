@@ -5,9 +5,14 @@ export type UserRole = 'admin' | 'user';
 export interface AdminUser {
   id: number;
   name: string;
+  lastName?: string;
   email: string;
   phone: string;
   address: string;
+  birthDate?: string;
+  birthTime?: string;
+  birthCountry?: string;
+  birthCity?: string;
   /** Solo se usa en el formulario; la API nunca lo devuelve. */
   hash?: string;
   role: UserRole;
